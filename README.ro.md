@@ -107,7 +107,7 @@ Secțiune nouă „Jurnal de bunăstare”: autoevaluări zilnice (dispoziție, 
 
 ## Licență
 
-MIT — vezi fișierul LICENSE.
+Apache-2.0 — vezi fișierul LICENSE.
 
 ## Autor
 

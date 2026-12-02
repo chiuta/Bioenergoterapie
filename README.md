@@ -103,7 +103,7 @@ The "What the evidence says" panel gets a **Sources** block in all 8 languages: 
 
 ## License
 
-MIT — see the LICENSE file.
+Apache-2.0 — see the LICENSE file.
 
 ## Author
 

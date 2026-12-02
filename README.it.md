@@ -92,7 +92,7 @@ Scarica `index.html` e aprilo in un browser; non ha bisogno di internet. Per Git
 
 ## Licenza
 
-MIT — vedi il file LICENSE.
+Apache-2.0 — vedi il file LICENSE.
 
 ## Autore
 
