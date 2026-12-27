@@ -2,7 +2,7 @@
   "schema": 1,
   "slug": "bioenergoterapie",
   "name": "Bioenergoterapie — curs interactiv",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "updated": "2026-12-27",
   "description": "Curs interactiv despre bioenergoterapie: câmpul energetic așa cum îl descriu practicanții, istoric, nivelurile sistemului Pranic Healing, exerciții, diagrama chakrelor, comparații, glosar, jurnal și autoevaluare. Fără dovezi științifice de vindecare. Offline, fără frontiere.",
   "egress": [],
@@ -14,8 +14,8 @@
     "WebGL"
   ],
   "storageKeys": [],
-  "sizeBytes": 908184,
-  "sha256": "72b36cfed0213fb942fa3d75c670fadb903cd775d5e4ed0ab02e027a6abd5414",
+  "sizeBytes": 914727,
+  "sha256": "b3748492a70648611f08915be5fd6a8874d245e894b2ad40a653adbc7eee0bda",
   "csp": {
     "present": true,
     "directives": {
@@ -68,7 +68,7 @@
     ]
   },
   "kit": {
-    "version": "1.8.4",
+    "version": "1.8.5",
     "modules": [
       "core",
       "store",
