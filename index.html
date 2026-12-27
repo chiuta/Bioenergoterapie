@@ -7228,7 +7228,7 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
 <meta name="application-version" content="2.2.1">
 <meta name="last-updated" content="2026-12-27">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Xfi2lWpNsue3ofcSa6nKIqNj6Ud5N0Nl6+HJdsYSgNY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-YOXtliafEo00eCEz5wBztZGe8AQywGmkcA1G7T2Ab2A=' 'sha256-VgIR6qmW/pwVDaqMRDzk2jll6sRiak0OAPAi7JS1SPU=' 'sha256-YO40Pa9U54kBXfBS8s7ySLVhwIuT7JC9cMSApha5DIk=' 'sha256-V/DMQlLc6KD1hLPMpqcj4/ArGUZ9RWJmH4xg0MDtShw=' 'sha256-ePKhxygnzbhREe6HzXPU0NGE9gkNWrDNXIib0iE7AJE=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Xfi2lWpNsue3ofcSa6nKIqNj6Ud5N0Nl6+HJdsYSgNY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-YOXtliafEo00eCEz5wBztZGe8AQywGmkcA1G7T2Ab2A=' 'sha256-VgIR6qmW/pwVDaqMRDzk2jll6sRiak0OAPAi7JS1SPU=' 'sha256-YO40Pa9U54kBXfBS8s7ySLVhwIuT7JC9cMSApha5DIk=' 'sha256-fliPrBBmF3Gb/dWt1b79hM4tp5uEWljoW/I21L37x0o=' 'sha256-ePKhxygnzbhREe6HzXPU0NGE9gkNWrDNXIib0iE7AJE=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
 <meta name="theme-color" content="#0B2426">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bioenergoterapie — curs interactiv">
@@ -8246,7 +8246,8 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
   function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ window.localStorage.setItem(k, v); return true; }catch(e){ return false; } }
   function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
-  function persistJournal(){ if(keepOn && journalText && !lsSet(JK_TEXT, journalText.value)){ say(t("save_fail")); } }
+  var jDirty = false; /* numai o filă cu modificări nesalvate scrie la închidere */
+  function persistJournal(){ jDirty = true; if(!keepOn || !journalText) return; if(lsSet(JK_TEXT, journalText.value)) jDirty = false; else say(t("save_fail")); }
   function setKeepNote(on){
     if(!journalKeepNote) return;
     journalKeepNote.innerHTML = t(on ? "keep_note_on" : "keep_note_off");
@@ -8265,6 +8266,7 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
       }
     });
     journalText.addEventListener("input", function(){
+      jDirty = true;
       if(!keepOn) return;
       if(keepTimer) clearTimeout(keepTimer);
       keepTimer = setTimeout(persistJournal, 400);
@@ -8279,8 +8281,15 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
     });
   }
   window.addEventListener("beforeunload", function(e){
-    if(keepOn){ persistJournal(); return; }
+    if(keepOn){ if(jDirty) persistJournal(); if(!jDirty) return; }
     if(journalText && journalText.value.trim()){ e.preventDefault(); e.returnValue = ""; }
+  });
+
+  window.addEventListener("storage", function(e){
+    if(!keepOn || !journalText || e.key !== JK_TEXT) return;
+    if(e.newValue === null){ keepOn = false; if(journalKeep) journalKeep.checked = false; setKeepNote(false); return; }
+    if(!jDirty){ journalText.value = e.newValue; return; }
+    if(e.newValue !== journalText.value){ if(keepTimer) clearTimeout(keepTimer); journalText.value += "\n--- \u21c4 ---\n" + e.newValue; persistJournal(); }
   });
 
   /* ---- v2.0.0: jurnal de bunăstare (local) + rutine de relaxare ghidate; fără afirmații terapeutice ---- */
@@ -8326,7 +8335,16 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
     function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
     function lsSet(k, v){ try{ window.localStorage.setItem(k, v); return true; }catch(e){ return false; } }
     function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
-    function persist(){ if(keepOn && !lsSet(BW_DATA, JSON.stringify(mem.slice(0, 500)))) say(t("save_fail")); }
+    var unsaved = false;
+    function persist(){ if(!keepOn) return; unsaved = !lsSet(BW_DATA, JSON.stringify(mem.slice(0, 500))); if(unsaved) say(t("save_fail")); }
+    function parsed(v){ try{ var a = JSON.parse(v || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+    /* mai multe file: recitește înainte de fiecare modificare */
+    function sync(){ if(keepOn && !unsaved && lsGet(BW_DATA) !== null) mem = parsed(lsGet(BW_DATA)); }
+    window.addEventListener("storage", function(e){
+      if(!keepOn || e.key !== BW_DATA) return;
+      if(e.newValue === null){ keepOn = false; keep.checked = false; } else mem = parsed(e.newValue);
+      render();
+    });
     function clamp(v){ v = parseInt(v, 10); return v >= 1 && v <= 5 ? v : 3; }
     function today(){ var d = new Date(), p = function(x){ return (x < 10 ? "0" : "") + x; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
     function sortMem(){ mem.sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : (a.id < b.id ? 1 : -1); }); }
@@ -8334,7 +8352,7 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
     function setNote(){ keepNote.textContent = t(keepOn ? "bw_keep_on" : "bw_keep_off"); }
     if(lsGet(BW_FLAG) === "1"){ keepOn = true; keep.checked = true; try{ var a = JSON.parse(lsGet(BW_DATA) || "[]"); if(Array.isArray(a)) mem = a; }catch(e){} }
     keep.addEventListener("change", function(){
-      if(keep.checked){ if(!lsSet(BW_FLAG, "1")){ keep.checked = false; say(t("ls_na")); return; } keepOn = true; persist(); }
+      if(keep.checked){ if(!lsSet(BW_FLAG, "1")){ keep.checked = false; say(t("ls_na")); return; } keepOn = true; var have = {}; mem.forEach(function(x){ have[x.id] = 1; }); mem = mem.concat(parsed(lsGet(BW_DATA)).filter(function(x){ return !have[x.id]; })); sortMem(); persist(); render(); }
       else { keepOn = false; lsDel(BW_FLAG); lsDel(BW_DATA); }
       setNote();
     });
@@ -8365,7 +8383,7 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
         var tr = document.createElement("tr");
         [[e.d, ""], [e.m, "n"], [e.e, "n"], [e.s, "n"], [e.h == null ? "" : e.h, "n"], [e.n || "", ""]].forEach(function(c){ var td = document.createElement("td"); td.textContent = c[0]; if(c[1]) td.className = c[1]; tr.appendChild(td); });
         var td = document.createElement("td"), b = document.createElement("button"); b.type = "button"; b.className = "btn btn-ghost"; b.textContent = t("bw_del");
-        b.addEventListener("click", function(){ ffAsk(t("bw_delc")).then(function(ok){ if(!ok) return; mem = mem.filter(function(x){ return x.id !== e.id; }); persist(); render(); }); });
+        b.addEventListener("click", function(){ ffAsk(t("bw_delc")).then(function(ok){ if(!ok) return; sync(); mem = mem.filter(function(x){ return x.id !== e.id; }); persist(); render(); }); });
         td.appendChild(b); tr.appendChild(td); body.appendChild(tr);
       });
       var last = mem.slice(0, 7), av = $("bwAvg");
@@ -8379,7 +8397,7 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
       var hv = $("bwSleep").value.trim(), h = hv === "" ? null : Math.min(24, Math.max(0, parseFloat(hv)));
       if(h !== null && isNaN(h)) h = null;
       var d = $("bwDate").value || today();
-      mem.unshift({id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), d: d, m: clamp($("bwMood").value), e: clamp($("bwEnergy").value), s: clamp($("bwStress").value), h: h, n: $("bwNote").value.trim().slice(0, 500)});
+      sync(); mem.unshift({id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), d: d, m: clamp($("bwMood").value), e: clamp($("bwEnergy").value), s: clamp($("bwStress").value), h: h, n: $("bwNote").value.trim().slice(0, 500)});
       sortMem(); persist(); $("bwNote").value = ""; render(); say(t("bw_saved"));
     });
     function dl(name, mime, text){ var u = URL.createObjectURL(new Blob([text], {type: mime})), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(u); }, 1000); }
